@@ -2,6 +2,7 @@ import concurrent.futures as cf
 import json, re, os, time, urllib.request, urllib.parse
 from collections import defaultdict, Counter
 from pathlib import Path
+from label_regions import region_label
 
 BASE = "https://iptv-org.github.io/api/"
 OUT = Path(__file__).resolve().parent
@@ -83,7 +84,7 @@ def main():
     for (lang,cat,cid),s,f,c in sorted(results,key=lambda x:(list(LANG).index(x[0][0]),PRIORITY.index(x[0][1]),x[3]["name"].casefold())):
         group=LANG[lang]+" | "+CATS[cat]; counts[group]+=1
         icon=logo.get((cid,f.get("id"))) or logo.get((cid,None),"")
-        lines.append(f'#EXTINF:-1 tvg-id="{clean(cid)}" tvg-name="{clean(c["name"])}" tvg-logo="{clean(icon)}" group-title="{clean(group)}",{clean(c["name"])}')
+        lines.append(f'#EXTINF:-1 tvg-id="{clean(cid)}" tvg-name="{clean(c["name"])}" tvg-logo="{clean(icon)}" group-title="{clean(group)}",{region_label(s,f,c)} {clean(c["name"])}')
         if s.get("referrer"): lines.append("#EXTVLCOPT:http-referrer="+clean(s["referrer"]))
         if s.get("user_agent"): lines.append("#EXTVLCOPT:http-user-agent="+clean(s["user_agent"]))
         lines.append(s["url"])
